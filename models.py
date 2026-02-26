@@ -101,6 +101,7 @@ class Appointment(Base):
     id = Column(Integer, primary_key=True)
     patient_id = Column(Integer, ForeignKey("patients.id"), nullable=False)
     doctor_id = Column(Integer, ForeignKey("doctors.id"), nullable=False)
+    appointment_date = Column(Date, nullable=False)
     time_slot = Column(String(20), nullable=False)
     diagnosis = Column(Text)
     prescription = Column(Text)
@@ -110,7 +111,7 @@ class Appointment(Base):
 
     __table_args__ = (
         CheckConstraint(
-            "status IN ('scheduled', 'completed', 'canceled', 'no_show')",
+            "status IN ('scheduled', 'completed', 'cancelled', 'no_show')",
             name="chk_appointment_status",
         ),
     )
