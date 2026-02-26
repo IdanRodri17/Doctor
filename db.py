@@ -1,0 +1,21 @@
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker, declarative_base
+from contextlib import contextmanager
+from dotenv import load_dotenv
+import os
+
+load_dontenv()
+
+DATABASE_URL = os.getenv("DATABASE_URL")
+
+engine = create_engine(DATABASE_URL)
+SessionLocal = sessionmaker(bind=engine)
+Base = declarative_base()
+
+@contextmanager
+def get_session():
+    session = SessionLocal()
+    try:
+        yield session
+    finally:
+        session.close()
