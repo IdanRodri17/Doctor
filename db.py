@@ -4,13 +4,14 @@ from contextlib import contextmanager
 from dotenv import load_dotenv
 import os
 
-load_dontenv()
+load_dotenv()
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 
 engine = create_engine(DATABASE_URL)
 SessionLocal = sessionmaker(bind=engine)
 Base = declarative_base()
+
 
 @contextmanager
 def get_session():
