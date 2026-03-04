@@ -1,6 +1,30 @@
+# Virtual environment
 .venv/
+venv/
+env/
+
+# Environment variables (secrets!)
 .env
+
+# Python cache
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
 
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
 
+# OS files
+.DS_Store
+Thumbs.db
+
+# Distribution
+dist/
+build/
+*.egg-info/
+
+test.db

@@ -56,9 +56,8 @@ def make_menu(title, options):
     return menu
 
 
-# ══════════════════════════════════════════
-#   SUB-MENUS (built with make_menu)
-# ══════════════════════════════════════════
+#   SUB-MENUS
+
 
 departments_menu = make_menu(
     "🏛️ Departments",

@@ -63,6 +63,54 @@ A full-stack hospital staff & patient management system featuring a PostgreSQL d
 
 ---
 
+## 🏛️ System Architecture
+
+```mermaid
+graph TB
+    subgraph Frontend["🌐 Clients"]
+        CLI["💻 CLI App<br/>(app.py)"]
+        API_CLIENT["🌍 Any HTTP Client<br/>(Browser / React / Postman)"]
+    end
+
+    subgraph Backend["⚙️ Backend"]
+        CRUD["📁 crud/<br/>departments.py<br/>doctors.py<br/>patients.py<br/>appointments.py"]
+        QUERIES["📊 queries.py<br/>5 Business Reports"]
+        FASTAPI["🚀 FastAPI<br/>(api.py)"]
+        ROUTERS["📁 routes/<br/>departments.py<br/>doctors.py<br/>patients.py<br/>appointments.py<br/>analytics.py"]
+        SCHEMAS["✅ Pydantic<br/>(schemas.py)"]
+    end
+
+    subgraph Data["🗄️ Data Layer"]
+        CTX["🔒 Context Manager<br/>(db.py)"]
+        DEPS["🔗 Depends(get_db)<br/>(dependencies.py)"]
+        ORM["🐍 SQLAlchemy ORM<br/>(models.py)"]
+        DB[("🐘 PostgreSQL<br/>5 Tables")]
+    end
+
+    CLI --> CRUD
+    CLI --> QUERIES
+    CRUD --> CTX
+    QUERIES --> CTX
+
+    API_CLIENT -->|"HTTP Request"| FASTAPI
+    FASTAPI --> ROUTERS
+    ROUTERS --> SCHEMAS
+    ROUTERS --> DEPS
+
+    CTX --> ORM
+    DEPS --> ORM
+    ORM -->|"SQL"| DB
+
+    style Frontend fill:#1e1b4b,stroke:#818cf8,color:#e0e7ff
+    style Backend fill:#172554,stroke:#60a5fa,color:#dbeafe
+    style Data fill:#052e16,stroke:#4ade80,color:#dcfce7
+    style DB fill:#f59e0b,stroke:#d97706,color:#1e1b4b
+```
+
+> **Two entry points, one database:** The CLI and FastAPI both talk to the same PostgreSQL database through SQLAlchemy — data created by one is visible to the other.
+
+---
+
 ## 🏗️ Tech Stack
 
 | Layer | Technology | Purpose |
@@ -251,6 +299,28 @@ The seed script populates the database with realistic Israeli hospital data:
 | FastAPI over Flask | Auto validation with Pydantic, auto-generated docs |
 | Router architecture | Separation of concerns — one file per entity |
 | Dictionary dispatch (CLI) | Higher-order function pattern — eliminates if/elif chains |
+
+---
+
+## 🧪 Testing
+
+The project includes API endpoint tests using `pytest` and FastAPI's `TestClient`.
+
+```bash
+# Install test dependency
+pip install pytest
+
+# Run all tests
+pytest tests/ -v
+```
+
+Tests use an **in-memory SQLite database** — no PostgreSQL needed to run them. This is achieved by overriding FastAPI's `get_db` dependency with a test database session.
+
+Tests cover:
+- **Department CRUD** — create, read, update, delete + validation errors + business rules
+- **Doctor endpoints** — list with JOIN, detail with nested schedule (1:1)
+- **Appointment filtering** — filter by status query parameter
+- **Analytics** — overview counts, busiest doctors ranking
 
 ---
 

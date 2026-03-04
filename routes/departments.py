@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException, Depends
 from sqlalchemy.orm import Session
 from db import SessionLocal
-from models import Department
+from models import Department, Doctor
 from routes.schemas import DepartmentCreate
 
 
@@ -54,6 +54,12 @@ def delete_department(id: int, db: Session = Depends(get_db)):
     dept = db.get(Department, id)
     if not dept:
         raise HTTPException(404, "Department not found")
+
+    # Count doctors in this department directly from DB
+    doctor_count = db.query(Doctor).filter(Doctor.department_id == id).count()
+    if doctor_count > 0:
+        raise HTTPException(400, f"Cannot delete — {doctor_count} doctors assigned")
+
     db.delete(dept)
     db.commit()
     return {"message": f"Department '{dept.name}' deleted"}
